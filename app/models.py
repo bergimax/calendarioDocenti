@@ -375,6 +375,27 @@ class AuditLog(Base):
     timestamp = Column(DateTime, server_default=func.now())
 
 
+class DocenteOreSettimana(Base):
+    """
+    What one docente's week looked like when it was approved: the hours held,
+    the weekly target of that moment (residual / useful weeks left) and the
+    residual left afterwards. Written by approve_schedule so the "Ore docenti"
+    page can compare the pace with the target of the time (the residual of
+    past weeks cannot be recomputed later). Weeks approved before this table
+    existed have no row: their hours are rebuilt from the lessons.
+    """
+    __tablename__ = "docente_ore_settimana"
+
+    id = Column(String, primary_key=True, default=lambda: str(__import__('uuid').uuid4()))
+    scuola_id = Column(String, ForeignKey("scuola.id"), nullable=False, index=True)
+    docente_id = Column(String, ForeignKey("docente.id"), nullable=False, index=True)
+    settimana_inizio = Column(Date, nullable=False)
+    ore_fatte = Column(Integer, nullable=False)
+    ore_target = Column(Float, nullable=True)
+    residuo_dopo = Column(Integer, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+
 class OrarioSnapshot(Base):
     """
     Temporary copy of a week's schedule taken just before a change, so the

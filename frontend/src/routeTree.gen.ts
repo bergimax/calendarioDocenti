@@ -15,6 +15,7 @@ import { Route as DatiRouteImport } from './routes/dati'
 import { Route as DisponibilitaRouteImport } from './routes/disponibilita'
 import { Route as MenuRouteImport } from './routes/menu'
 import { Route as OrarioRouteImport } from './routes/orario'
+import { Route as OreDocentiRouteImport } from './routes/ore-docenti'
 import { Route as SetupRouteImport } from './routes/setup'
 import { Route as DatiIndexRouteImport } from './routes/dati.index'
 import { Route as DatiAccoppiamentiRouteImport } from './routes/dati.accoppiamenti'
@@ -51,6 +52,11 @@ const MenuRoute = MenuRouteImport.update({
 const OrarioRoute = OrarioRouteImport.update({
   id: '/orario',
   path: '/orario',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const OreDocentiRoute = OreDocentiRouteImport.update({
+  id: '/ore-docenti',
+  path: '/ore-docenti',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SetupRoute = SetupRouteImport.update({
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/disponibilita': typeof DisponibilitaRoute
   '/menu': typeof MenuRoute
   '/orario': typeof OrarioRoute
+  '/ore-docenti': typeof OreDocentiRoute
   '/setup': typeof SetupRoute
   '/dati/accoppiamenti': typeof DatiAccoppiamentiRoute
   '/dati/assegnazioni': typeof DatiAssegnazioniRoute
@@ -110,6 +117,7 @@ export interface FileRoutesByTo {
   '/disponibilita': typeof DisponibilitaRoute
   '/menu': typeof MenuRoute
   '/orario': typeof OrarioRoute
+  '/ore-docenti': typeof OreDocentiRoute
   '/setup': typeof SetupRoute
   '/dati/accoppiamenti': typeof DatiAccoppiamentiRoute
   '/dati/assegnazioni': typeof DatiAssegnazioniRoute
@@ -126,6 +134,7 @@ export interface FileRoutesById {
   '/disponibilita': typeof DisponibilitaRoute
   '/menu': typeof MenuRoute
   '/orario': typeof OrarioRoute
+  '/ore-docenti': typeof OreDocentiRoute
   '/setup': typeof SetupRoute
   '/dati/accoppiamenti': typeof DatiAccoppiamentiRoute
   '/dati/assegnazioni': typeof DatiAssegnazioniRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/disponibilita'
     | '/menu'
     | '/orario'
+    | '/ore-docenti'
     | '/setup'
     | '/dati/accoppiamenti'
     | '/dati/assegnazioni'
@@ -157,6 +167,7 @@ export interface FileRouteTypes {
     | '/disponibilita'
     | '/menu'
     | '/orario'
+    | '/ore-docenti'
     | '/setup'
     | '/dati/accoppiamenti'
     | '/dati/assegnazioni'
@@ -172,6 +183,7 @@ export interface FileRouteTypes {
     | '/disponibilita'
     | '/menu'
     | '/orario'
+    | '/ore-docenti'
     | '/setup'
     | '/dati/accoppiamenti'
     | '/dati/assegnazioni'
@@ -188,6 +200,7 @@ export interface RootRouteChildren {
   DisponibilitaRoute: typeof DisponibilitaRoute
   MenuRoute: typeof MenuRoute
   OrarioRoute: typeof OrarioRoute
+  OreDocentiRoute: typeof OreDocentiRoute
   SetupRoute: typeof SetupRoute
 }
 
@@ -233,6 +246,13 @@ declare module '@tanstack/react-router' {
       path: '/orario'
       fullPath: '/orario'
       preLoaderRoute: typeof OrarioRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ore-docenti': {
+      id: '/ore-docenti'
+      path: '/ore-docenti'
+      fullPath: '/ore-docenti'
+      preLoaderRoute: typeof OreDocentiRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/setup': {
@@ -314,6 +334,7 @@ const rootRouteChildren: RootRouteChildren = {
   DisponibilitaRoute: DisponibilitaRoute,
   MenuRoute: MenuRoute,
   OrarioRoute: OrarioRoute,
+  OreDocentiRoute: OreDocentiRoute,
   SetupRoute: SetupRoute,
 }
 export const routeTree = rootRouteImport

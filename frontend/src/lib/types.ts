@@ -220,3 +220,33 @@ export interface SoftWeightsState {
     created_at: string | null;
   }[];
 }
+
+export interface OreSettimana {
+  settimana: string;
+  stato: "BOZZA" | "APPROVATO";
+  ore: number;
+  /** Target of that week at the moment it was approved (null for older weeks). */
+  target: number | null;
+}
+
+export interface OreDocenteRiga {
+  docente_id: string;
+  nome: string;
+  tipo: "ASSUNTO" | "CONTRATTO";
+  ore_erogate: number;
+  residuo: number;
+  necessarie_settimana: number | null;
+  capacita_settimana: number;
+  ritmo_recente: number | null;
+  stato: "NON_RAGGIUNGIBILE" | "IN_RITARDO" | "IN_ANTICIPO" | "IN_LINEA" | "COMPLETATO";
+  messaggio: string | null;
+  serie: OreSettimana[];
+  assegnazioni: { classe: string; tipo: string; ore_totali: number; ore_erogate: number; residuo: number }[];
+}
+
+export interface OreDocenti {
+  settimana_riferimento: string | null;
+  settimane_utili: number;
+  n_problemi: number;
+  docenti: OreDocenteRiga[];
+}

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useMemo, useState } from "react";
 import { AppShell } from "@/components/AppShell";
@@ -20,6 +20,7 @@ import { defaultWeek, weekLabel, weekLabelFor } from "@/lib/weeks";
 import type {
   ChatMessage,
   Conflict,
+  OreDocenti,
   Schedule,
   ScheduleFeedbackData,
   SoftWeightsState,
@@ -370,7 +371,17 @@ function SchedulePage() {
   }
 
   const readOnly = isSegreteria();
-  const conflicts: Conflict[] = active?.conflicts ?? [];
+  // the pace of the docenti moves with every schedule change and every approval
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: ["ore-docenti"] });
+  }, [schedule, queryClient]);
+  // Ore in più/in meno dei docenti non sono problemi dell'orario: stanno nella pagina «Ore docenti».
+  const conflicts: Conflict[] = (active?.conflicts ?? []).filter((c) => !c.avviso);
+  const oreDocenti = useQuery({
+    queryKey: ["ore-docenti"],
+    queryFn: () => api<OreDocenti>("/api/docenti/ore"),
+    retry: false,
+  });
   const approved = active?.stato === "APPROVATO";
   // a week with no schedule yet answers 404 "No schedule found": not an error for the user
   const noScheduleYet = existing.isError && /no schedule found/i.test(apiErrorMessage(existing.error));
@@ -469,6 +480,15 @@ function SchedulePage() {
           <p className="glass rounded-xl px-3 py-2 text-xs text-muted-foreground">{notice}</p>
         ) : null}
 
+        {active && (oreDocenti.data?.n_problemi ?? 0) > 0 ? (
+          <p className="glass rounded-xl px-3 py-2 text-xs">
+            <Link to="/ore-docenti" className="font-semibold text-primary">
+              {oreDocenti.data?.n_problemi}{" "}
+              {oreDocenti.data?.n_problemi === 1 ? "docente fuori ritmo" : "docenti fuori ritmo"} → Ore docenti
+            </Link>
+          </p>
+        ) : null}
+
         {weeks.isError ? (
           <ErrorState
             error={weeks.error}
@@ -540,10 +560,6 @@ function SchedulePage() {
           <span className="flex items-center gap-1.5">
             <i className="size-2.5 rounded-sm border border-conflict bg-conflict/20" />
             Problema
-          </span>
-          <span className="flex items-center gap-1.5">
-            <i className="size-2.5 rounded-sm border border-warn bg-warn/20" />
-            Ore in più o in meno (da controllare)
           </span>
           <span className="flex items-center gap-1.5">
             <i className="size-2.5 rounded-sm border border-unavailable bg-unavailable/20" />
@@ -679,6 +695,10 @@ const AZIONI_LABEL: Record<string, string> = {
   RESTORE_SNAPSHOT: "Orario ripristinato",
   SCHEDULE_APPROVED: "Orario approvato",
   REVOKE_DEROGA: "Eccezione revocata",
+  QUICK_ACTION: "Eccezione applicata",
+  CHAT_EXCLUDE_DAY: "Giorno escluso (chat)",
+  CHAT_REDUCE_WORKLOAD: "Carico ridotto (chat)",
+  CHAT_SET_SOFT_CONSTRAINT: "Preferenza impostata (chat)",
 };
 
 // Every change of the week, newest first. Each change made on a draft keeps a
@@ -1176,9 +1196,7 @@ function ScheduleTable({
                       ? "border-unavailable bg-unavailable/15"
                       : slot.conflitto
                         ? "border-conflict bg-conflict/10"
-                        : slot.avviso
-                          ? "border-warn bg-warn/15"
-                          : "border-theory bg-theory/10";
+                        : "border-theory bg-theory/10";
                     const dimmed =
                       highlightTeacher && !conflictSel && slot.docente_id !== highlightTeacher
                         ? "opacity-35"

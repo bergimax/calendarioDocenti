@@ -6,6 +6,7 @@ const NAV = [
   { to: "/menu", label: "Panoramica" },
   { to: "/disponibilita", label: "Disponibilità" },
   { to: "/orario", label: "Orario" },
+  { to: "/ore-docenti", label: "Ore docenti" },
   { to: "/dati", label: "Dati scuola" },
 ] as const;
 
@@ -27,7 +28,7 @@ export function AppShell({
   const navigate = useNavigate();
   const segreteria = isSegreteria();
   // La segreteria vede solo disponibilità e orario (sola lettura).
-  const nav = NAV.filter((i) => !segreteria || i.to === "/menu" || i.to === "/disponibilita" || i.to === "/orario");
+  const nav = NAV.filter((i) => !segreteria || i.to === "/menu" || i.to === "/disponibilita" || i.to === "/orario" || i.to === "/ore-docenti");
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">

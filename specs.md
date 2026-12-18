@@ -111,6 +111,7 @@ Tutti gli id sono stringhe UUID (`str(uuid4())`) tranne `scuola.id`, che in v1 v
 | `conflitto_gestito` | `id`, `orario_settimanale_id` (indice), `chiave` (300), `azione` (`APPROVATO` \| `LIBERA`). Si svuota a ogni rigenerazione della settimana |
 | `orario_feedback` | `id`, `orario_settimanale_id` (indice), `admin_id`, `voto` (1-5), `motivi` (JSON lista di codici), `nota` (Text), snapshot `quality_score`/`quality_level`/`n_conflitti_soft`/`stato`. Append-only |
 | `soft_weight_adjustment` | `id`, `kind` (60, indice), `old_weight`, `new_weight`, `evidenza` (JSON), `admin_id`, `created_at`. Append-only: il peso attivo di un `kind` è il `new_weight` della riga più recente |
+| `docente_ore_settimana` | `id`, `scuola_id`, `docente_id`, `settimana_inizio`, `ore_fatte`, `ore_target` (Float, null), `residuo_dopo`; scritta all'approvazione |
 | `orario_snapshot` | `id`, `orario_settimanale_id`, `azione`, `stato` (JSON: slot, conflitti gestiti, qualità prima della modifica), `created_at`; copie temporanee, eliminate all'approvazione |
 | `audit_log` | `id`, `scuola_id`, `orario_settimanale_id` (null), `azione` (es. `GENERATE`, `MODIFY_SLOT`, `SCHEDULE_APPROVED`, `QUICK_ACTION`), `admin_id`, `dettagli` (JSON), `timestamp` |
 | `admin` | `id`, `scuola_id` FK, `email` (255, **unique**, indice, salvata in minuscolo), `password_hash`, `role` String(20) NN def `ADMIN` (`ADMIN` \| `SEGRETERIA`) |
@@ -300,6 +301,16 @@ I giorni di stage di una classe compaiono nelle celle di stage (`stage_cells`, �
   L'operazione è idempotente: riapprovare una settimana già approvata non scala di nuovo (`ore_scalate: 0`). Le lezioni
   senza riga `monte_ore_annuale` non vengono scalate e sono contate in `senza_monte_ore`. Le ore si possono sempre
   correggere a mano dalla pagina «Assegnazioni» (campo `ore_erogate`). Non esiste (ancora) l'annullamento di un'approvazione.
+- **Pagina «Ore docenti»** (`GET /api/docenti/ore`, leggibile anche dalla segreteria): per docente, ore fatte (settimane
+  approvate), residuo (un gruppo in coppia conta una volta), **ore necessarie a settimana** = residuo ÷ settimane utili rimaste
+  (quelle con almeno un giorno non di chiusura, a partire dalla prima settimana non approvata), **capacità** = ore segnate
+  disponibili nell'ultima disponibilità salvata (griglia piena se manca), ritmo recente = media delle ultime 3 settimane
+  approvate (ore distinte giorno+ora: una lezione in coppia è un'ora sola). Stato: `COMPLETATO` (residuo 0),
+  `NON_RAGGIUNGIBILE` (necessarie > capacità, con il messaggio di quante ore a settimana e in tutto mancano), `IN_RITARDO` /
+  `IN_ANTICIPO` (ritmo oltre ±1h dalle necessarie, la stessa tolleranza del solver), `IN_LINEA`. All'approvazione si salva in
+  `docente_ore_settimana` (ore fatte, target di quel momento, residuo dopo); le settimane approvate prima si ricostruiscono dalle
+  lezioni, senza target storico. Le ore in più/in meno **non colorano più le celle** dell'orario: sull'Orario resta solo il
+  riquadro «N docenti fuori ritmo → Ore docenti».
 - **Target settimanale** per assegnazione: `settimane_rimaste = max(1, (data_fine_anno − week_start).days // 7)`,
   `ore_target = max(1, ore_residue // settimane_rimaste)`. Nessun target se `ore_residue ≤ 0` o se la classe non ha ore
   di lezione in tutta la settimana (es. tutta la settimana in stage). Deroga `reduce_contract_hours` (solo contrattisti):
