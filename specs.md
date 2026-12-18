@@ -531,8 +531,8 @@ consecutive teoria). Nel frontend è nascosto dal flag `COPILOT_ENABLED = false`
   altrove. All'avvio del backend la colonna `admin.role` viene aggiunta se manca.
 - **Backup:** `deploy/backup-db.sh` (dump locale, cron notturno), `deploy/backup-offsite.sh` (Object Storage, settimanale,
   da configurare), `deploy/restore-db.sh`, `deploy/dump-local-db.sh`.
-- **Produzione attuale:** VM Oracle Always Free, `https://130-110-14-231.sslip.io`. `sslip.io` risolve un nome solo se
-  contiene l'IP; per un nome pulito serve un dominio proprio (record A verso l'IP) e aggiornare `DOMAIN`.
+- **Produzione attuale:** `https://orario.massimobergi.io` (dominio proprio, record A verso il server; `DOMAIN` nel
+  compose di produzione).
 - **Sviluppo locale:** `python -m venv .venv && .venv/bin/pip install -r requirements.txt`;
   `DATABASE_URL=sqlite:///./dev.db .venv/bin/python -m uvicorn app.main:app --port 8000`; frontend
   `cd frontend && VITE_API_BASE_URL=http://localhost:8000 npm run dev` (porta 8080). Con Anaconda l'import di `ortools`

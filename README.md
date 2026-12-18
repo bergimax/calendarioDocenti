@@ -1,6 +1,6 @@
 # Calendario Docenti — AI-assisted school timetabling
 
-**Live demo:** https://130-110-14-231.sslip.io (login required; credentials on request)
+**Live demo:** https://orario.massimobergi.io (login required; credentials on request)
 · **Docs for agents:** [AGENTS.md](AGENTS.md) · **Specs:** [specs.md](specs.md)
 
 > The UI and domain vocabulary are Italian (docente = teacher, classe = class,

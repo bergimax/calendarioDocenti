@@ -40,8 +40,8 @@ ANTHROPIC_API_KEY=
 # The domain Caddy will request a Let's Encrypt certificate for - see
 # deploy/Caddyfile. Must already point (DNS A record) at this machine's
 # public IP before first start, or Caddy's ACME challenge will fail.
-DOMAIN=orario.tuodominio.it
+DOMAIN=orario.massimobergi.io
 EOF
 
 chmod 600 .env.production
-echo "Wrote .env.production (DB password generated, DOMAIN left as a placeholder - edit it before deploying)."
+echo "Wrote .env.production (DB password generated, DOMAIN defaults to orario.massimobergi.io - check it before deploying)."

@@ -4,7 +4,7 @@ Web platform that generates, reviews and publishes the **weekly timetable** of a
 vocational training school. A CP-SAT constraint solver (Google OR-Tools) builds one
 week at a time; an admin reviews, adjusts, approves and exports it (PDF/Excel).
 
-Live demo: https://130-110-14-231.sslip.io (login required). Docs are in English;
+Live demo: https://orario.massimobergi.io (login required). Docs are in English;
 the product UI and the domain vocabulary (docente, classe, orario, deroga…) are Italian.
 
 ## Stack
