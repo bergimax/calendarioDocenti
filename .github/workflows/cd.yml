@@ -106,7 +106,7 @@ jobs:
     # the job waits here until a maintainer approves it.
     environment:
       name: production
-      url: https://130-110-14-231.sslip.io
+      url: https://orario.massimobergi.io
     steps:
       - name: Deploy over SSH
         uses: appleboy/ssh-action@v1.2.0
@@ -126,7 +126,7 @@ jobs:
       - name: Verify production health
         run: |
           for i in $(seq 1 30); do
-            curl -fsS https://130-110-14-231.sslip.io/health && exit 0
+            curl -fsS https://orario.massimobergi.io/health && exit 0
             sleep 5
           done
           echo "production health check failed" >&2

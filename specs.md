@@ -111,6 +111,7 @@ Tutti gli id sono stringhe UUID (`str(uuid4())`) tranne `scuola.id`, che in v1 v
 | `conflitto_gestito` | `id`, `orario_settimanale_id` (indice), `chiave` (300), `azione` (`APPROVATO` \| `LIBERA`). Si svuota a ogni rigenerazione della settimana |
 | `orario_feedback` | `id`, `orario_settimanale_id` (indice), `admin_id`, `voto` (1-5), `motivi` (JSON lista di codici), `nota` (Text), snapshot `quality_score`/`quality_level`/`n_conflitti_soft`/`stato`. Append-only |
 | `soft_weight_adjustment` | `id`, `kind` (60, indice), `old_weight`, `new_weight`, `evidenza` (JSON), `admin_id`, `created_at`. Append-only: il peso attivo di un `kind` è il `new_weight` della riga più recente |
+| `orario_snapshot` | `id`, `orario_settimanale_id`, `azione`, `stato` (JSON: slot, conflitti gestiti, qualità prima della modifica), `created_at`; copie temporanee, eliminate all'approvazione |
 | `audit_log` | `id`, `scuola_id`, `orario_settimanale_id` (null), `azione` (es. `GENERATE`, `MODIFY_SLOT`, `SCHEDULE_APPROVED`, `QUICK_ACTION`), `admin_id`, `dettagli` (JSON), `timestamp` |
 | `admin` | `id`, `scuola_id` FK, `email` (255, **unique**, indice, salvata in minuscolo), `password_hash`, `role` String(20) NN def `ADMIN` (`ADMIN` \| `SEGRETERIA`) |
 | `admin_session` | `token` (PK, opaco), `admin_id` FK, `created_at`, `expires_at` |
@@ -432,6 +433,14 @@ nome se non coincide con un id).
 
 Le modifiche manuali e le deroghe scrivono in `audit_log`.
 
+**Cronologia e ripristino (bozza).** Ogni cambiamento di una settimana in bozza (`GENERATE` su una bozza esistente,
+`ASSIGN_SLOT`, `MODIFY_SLOT`, `APPROVE_CONFLICT`, `REJECT_CONFLICT`, quick action/deroghe, `RESTORE_SNAPSHOT`) salva in
+`orario_snapshot` lo stato **precedente** (slot, conflitti gestiti, punteggio) nella stessa transazione della modifica, e
+la voce di `audit_log` riporta `snapshot_id`. `GET /schedule/{w}/history` → `{stato, log[], snapshots[]}` (log dal più
+recente); `POST /schedule/{w}/snapshots/{id}/restore` rimette la settimana a quello stato (anche il ripristino è annullabile).
+All'approvazione gli snapshot della settimana vengono **eliminati**, il log resta. Le deroghe attive non fanno parte dello
+snapshot: restano in vigore dopo un ripristino.
+
 ---
 
 ## 11. Valutazioni e apprendimento dei pesi
@@ -531,8 +540,8 @@ consecutive teoria). Nel frontend è nascosto dal flag `COPILOT_ENABLED = false`
   altrove. All'avvio del backend la colonna `admin.role` viene aggiunta se manca.
 - **Backup:** `deploy/backup-db.sh` (dump locale, cron notturno), `deploy/backup-offsite.sh` (Object Storage, settimanale,
   da configurare), `deploy/restore-db.sh`, `deploy/dump-local-db.sh`.
-- **Produzione attuale:** VM Oracle Always Free, `https://130-110-14-231.sslip.io`. `sslip.io` risolve un nome solo se
-  contiene l'IP; per un nome pulito serve un dominio proprio (record A verso l'IP) e aggiornare `DOMAIN`.
+- **Produzione attuale:** `https://orario.massimobergi.io` (dominio proprio, record A verso il server; `DOMAIN` nel
+  compose di produzione).
 - **Sviluppo locale:** `python -m venv .venv && .venv/bin/pip install -r requirements.txt`;
   `DATABASE_URL=sqlite:///./dev.db .venv/bin/python -m uvicorn app.main:app --port 8000`; frontend
   `cd frontend && VITE_API_BASE_URL=http://localhost:8000 npm run dev` (porta 8080). Con Anaconda l'import di `ortools`
