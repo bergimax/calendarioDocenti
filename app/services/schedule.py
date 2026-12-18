@@ -24,6 +24,7 @@ QUICK_ACTIONS = {
 
 
 from app.repositories import history
+from app.services import ore_docenti
 
 
 class ScheduleService:
@@ -265,7 +266,7 @@ class ScheduleService:
         scopes = [
             (c.get("chiave"), c.get("classe_id"), c.get("docente_id"), c.get("giorno"), c.get("ore_slot"))
             for c in conflicts
-            if (c.get("classe_id") or c.get("docente_id")) and not c.get("ore")
+            if (c.get("classe_id") or c.get("docente_id")) and not c.get("ore") and not c.get("avviso")
         ]
 
         def is_classe(s: Dict[str, Any], classe_id) -> bool:
@@ -294,13 +295,13 @@ class ScheduleService:
                 and is_classe(s, classe_id) and s.get("docente_id") == docente_id
             )
 
-        avvisi = {c.get("chiave") for c in conflicts if c.get("avviso")}
         for s in slots:
             chiavi = [chiave for chiave, *scope in scopes if chiave and in_scope(s, *scope)]
             s["conflitto_chiavi"] = chiavi
-            # Le ore in più/in meno di un docente sono un avviso (cella gialla), non un conflitto.
-            s["conflitto"] = any(k not in avvisi for k in chiavi)
-            s["avviso"] = not s["conflitto"] and bool(chiavi)
+            # Le ore in più/in meno di un docente (avvisi) non toccano la cella: si vedono nella
+            # pagina «Ore docenti». Qui restano solo i conflitti veri.
+            s["conflitto"] = bool(chiavi)
+            s["avviso"] = False
 
     def _apply_handled(self, orario_id: str, conflicts: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
         """
@@ -558,7 +559,7 @@ class ScheduleService:
         else:
             notes.append("Nessuna regola forzata")
         if avvisi:
-            notes.append("Avvisi: " + "; ".join(c["description"] for c in avvisi))
+            notes.append("Le ore del docente cambiano rispetto al ritmo previsto: vedi la pagina «Ore docenti»")
         if skipped:
             notes.append("Non assegnata a (manca l'assegnazione del docente): " + ", ".join(skipped))
         if len(to_add) > 1:
@@ -991,7 +992,10 @@ class ScheduleService:
             orario.stato = "APPROVATO"
             orario.approved_at = datetime.utcnow()
 
+            residuo_prima = ore_docenti.residuo_per_docente(self.db, scuola_id)
             scaled = self.scale_monte_ore(scuola_id, orario)
+            self.db.flush()
+            ore_docenti.registra_settimana(self.db, scuola_id, orario, residuo_prima)
             ore_scalate = scaled["ore_scalate"]
             aggiornate = scaled["assegnazioni_aggiornate"]
             senza_monte = scaled["senza_monte_ore"]

@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.config import settings
 from app.database import Base, engine, ensure_admin_role_column, ensure_assegnazione_singola_column
-from app.routes import availability, setup, schedule, chat, dati, auth, soft_weights
+from app.routes import availability, setup, schedule, chat, dati, auth, soft_weights, ore_docenti
 
 # Create tables
 Base.metadata.create_all(bind=engine)
@@ -53,6 +53,7 @@ app.include_router(soft_weights.router, prefix="/api", tags=["soft-weights"])
 app.include_router(chat.router, prefix="/api", tags=["chat"])
 app.include_router(dati.router, prefix="/api", tags=["dati"])
 app.include_router(auth.router, prefix="/api", tags=["auth"])
+app.include_router(ore_docenti.router, prefix="/api", tags=["ore-docenti"])
 
 
 @app.get("/health")

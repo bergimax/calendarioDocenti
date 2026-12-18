@@ -29,6 +29,11 @@ const CARDS = [
     desc: "Solver, deroghe, approvazione ed esportazione PDF.",
   },
   {
+    to: "/ore-docenti",
+    title: "Ore docenti",
+    desc: "Ore fatte, residuo e andamento: chi è in ritardo o fuori portata.",
+  },
+  {
     to: "/dati",
     title: "Dati scuola",
     desc: "Calendario, docenti, classi, assegnazioni, accoppiamenti.",
@@ -36,7 +41,7 @@ const CARDS = [
 ] as const;
 
 function MenuPage() {
-  const cards = CARDS.filter((c) => !isSegreteria() || c.to === "/disponibilita" || c.to === "/orario");
+  const cards = CARDS.filter((c) => !isSegreteria() || c.to === "/disponibilita" || c.to === "/orario" || c.to === "/ore-docenti");
   return (
     <AppShell title="Panoramica" subtitle="Anno formativo in corso">
       <div className="grid max-w-4xl grid-cols-2 gap-4">

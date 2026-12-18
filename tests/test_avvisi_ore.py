@@ -1,4 +1,4 @@
-"""Ore del docente in più/in meno: avviso (cella gialla), non conflitto (cella rossa)."""
+"""Ore del docente in più/in meno: non colorano più la cella (si vedono nella pagina «Ore docenti»)."""
 
 from app.domain.solver import AVVISO_KINDS
 from app.services.schedule import ScheduleService
@@ -12,15 +12,15 @@ def test_avviso_kinds_are_hours_off_target_only():
     assert AVVISO_KINDS == {"ore_target_deviation", "monte_ore_exceeded"}
 
 
-def test_hours_off_target_marks_cell_as_avviso_not_conflitto():
+def test_hours_off_target_leaves_the_cell_untouched():
     slots = [{"classe_id": "c1", "docente_id": "d1", "giorno": "LUNEDI", "ora_inizio": 8}]
     ScheduleService._mark_slot_conflicts(slots, [_conflict("ore_target_deviation", "k1", True)])
     assert slots[0]["conflitto"] is False
-    assert slots[0]["avviso"] is True
-    assert slots[0]["conflitto_chiavi"] == ["k1"]  # il messaggio resta raggiungibile al click
+    assert slots[0]["avviso"] is False
+    assert slots[0]["conflitto_chiavi"] == []
 
 
-def test_real_conflict_stays_red_even_with_an_avviso_on_the_same_cell():
+def test_real_conflict_stays_red_and_ignores_the_avviso_on_the_same_cell():
     slots = [{"classe_id": "c1", "docente_id": "d1", "giorno": "LUNEDI", "ora_inizio": 8}]
     ScheduleService._mark_slot_conflicts(slots, [
         _conflict("ore_target_deviation", "k1", True),
@@ -28,16 +28,17 @@ def test_real_conflict_stays_red_even_with_an_avviso_on_the_same_cell():
     ])
     assert slots[0]["conflitto"] is True
     assert slots[0]["avviso"] is False
-    assert set(slots[0]["conflitto_chiavi"]) == {"k1", "k2"}
+    assert slots[0]["conflitto_chiavi"] == ["k2"]
 
 
-def test_paired_lesson_highlights_both_classes():
-    """Conflitto/avviso di una classe accoppiata: evidenziate le celle di entrambe le classi."""
+def test_paired_lesson_highlights_both_classes_for_real_conflicts_only():
+    """Un conflitto vero di una classe accoppiata evidenzia le celle di entrambe le classi."""
     slots = [
         {"classe_id": "c1", "classe_accoppiata_id": "c2", "docente_id": "d1", "giorno": "LUNEDI", "ora_inizio": 8},
         {"classe_id": "c2", "classe_accoppiata_id": "c1", "docente_id": "d1", "giorno": "LUNEDI", "ora_inizio": 8},
         {"classe_id": "c3", "docente_id": "d2", "giorno": "LUNEDI", "ora_inizio": 8},
     ]
-    # avviso sulla sola classe c2 (ore del docente d1 in c2)
-    ScheduleService._mark_slot_conflicts(slots, [_conflict("ore_target_deviation", "k1", True, classe_id="c2")])
-    assert [s["avviso"] for s in slots] == [True, True, False]
+    ScheduleService._mark_slot_conflicts(slots, [_conflict("teoria_consecutive", "k1", False, classe_id="c2", giorno="LUNEDI")])
+    assert [s["conflitto"] for s in slots] == [True, True, False]
+    ScheduleService._mark_slot_conflicts(slots, [_conflict("ore_target_deviation", "k2", True, classe_id="c2")])
+    assert [s["conflitto"] for s in slots] == [False, False, False]
