@@ -133,17 +133,26 @@ def classifica(
     return IN_LINEA, necessarie, None
 
 
-def settimana_di_riferimento(db: Session, scuola: Scuola) -> Optional[date]:
-    """First week of the year that is not approved yet (where the work continues)."""
-    approvate = {
-        o.settimana_inizio for o in db.query(OrarioSettimanale).filter_by(
-            scuola_id=scuola.id, stato="APPROVATO",
-        ).all()
-    }
-    for monday in _mondays(scuola.data_inizio_anno, scuola.data_fine_anno):
-        if monday not in approvate:
-            return monday
-    return None
+def _oggi() -> date:
+    return date.today()  # a function so tests can fix the day
+
+
+def settimana_di_riferimento(db: Session, scuola: Scuola, oggi: Optional[date] = None) -> Optional[date]:
+    """The week where the work continues: the one after the last approved week; with none
+    approved yet, the first week that has a schedule, else this week (kept inside the year).
+    Weeks before it are not counted as "useful": they were never part of the managed period."""
+    orari = db.query(OrarioSettimanale).filter_by(scuola_id=scuola.id).all()
+    approvate = sorted(o.settimana_inizio for o in orari if o.stato == "APPROVATO")
+    if approvate:
+        ref = approvate[-1] + timedelta(days=7)
+    elif orari:
+        ref = min(o.settimana_inizio for o in orari)
+    else:
+        oggi = oggi or _oggi()
+        ref = oggi - timedelta(days=oggi.weekday())
+        ref = min(max(ref, scuola.data_inizio_anno), scuola.data_fine_anno)
+        ref = ref + timedelta(days=(7 - ref.weekday()) % 7)
+    return ref if ref <= scuola.data_fine_anno else None
 
 
 def riepilogo(db: Session, scuola_id: str) -> Dict[str, Any]:

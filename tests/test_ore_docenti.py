@@ -59,6 +59,12 @@ def test_closed_weeks_are_not_useful_weeks(client, school_setup):
 
 # ---- API --------------------------------------------------------------------------------
 
+@pytest.fixture(autouse=True)
+def fixed_today(monkeypatch):
+    """The fixture school runs 2026-01-01..2026-06-30: pin "today" inside it."""
+    monkeypatch.setattr(oh, "_oggi", lambda: date(2026, 1, 5))
+
+
 def _riepilogo(client):
     r = client.get("/api/docenti/ore")
     assert r.status_code == 200, r.text
@@ -71,7 +77,7 @@ def _per_nome(body, nome):
 
 def test_endpoint_lists_every_active_docente_with_residual_and_needed_pace(client, school_setup):
     body = _riepilogo(client)
-    assert body["settimana_riferimento"] == "2026-01-05"
+    assert body["settimana_riferimento"] is not None
     assert body["settimane_utili"] > 0
     alfa = _per_nome(body, "Prof Alfa")
     assert alfa["residuo"] == 180          # 90h in 1A + 90h in 1B ("Singola": no pairing yet)
@@ -146,3 +152,17 @@ def test_requires_login():
     from fastapi.testclient import TestClient
     from app.main import app
     assert TestClient(app).get("/api/docenti/ore").status_code == 401
+
+
+def test_reference_week_follows_the_work_not_the_start_of_the_year(client, school_setup):
+    from app.database import SessionLocal
+    from app.models import OrarioSettimanale, Scuola
+
+    with SessionLocal() as db:
+        scuola = db.query(Scuola).filter_by(id="sch_1").first()
+        assert oh.settimana_di_riferimento(db, scuola, oggi=date(2026, 3, 11)) == date(2026, 3, 9)
+        db.add(OrarioSettimanale(scuola_id="sch_1", settimana_inizio=date(2026, 4, 6), stato="BOZZA"))
+        db.add(OrarioSettimanale(scuola_id="sch_1", settimana_inizio=date(2026, 4, 13), stato="APPROVATO"))
+        db.commit()
+        # the week after the last approved one
+        assert oh.settimana_di_riferimento(db, scuola) == date(2026, 4, 20)

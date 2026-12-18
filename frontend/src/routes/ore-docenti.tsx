@@ -176,7 +176,11 @@ function Detail({ docente }: { docente: OreDocenteRiga | null }) {
         {docente.messaggio ? (
           <p
             className={`rounded-xl border-l-2 px-3 py-2 ${
-              docente.stato === "NON_RAGGIUNGIBILE" ? "border-conflict bg-conflict/10" : "border-warn bg-warn/10"
+              docente.stato === "NON_RAGGIUNGIBILE"
+                ? "border-conflict bg-conflict/10"
+                : docente.stato === "IN_LINEA" || docente.stato === "COMPLETATO"
+                  ? "border-border bg-accent/30"
+                  : "border-warn bg-warn/10"
             }`}
           >
             {docente.messaggio}

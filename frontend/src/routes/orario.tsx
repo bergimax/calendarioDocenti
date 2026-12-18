@@ -562,10 +562,6 @@ function SchedulePage() {
             Problema
           </span>
           <span className="flex items-center gap-1.5">
-            <i className="size-2.5 rounded-sm border border-warn bg-warn/20" />
-            Ore in più o in meno (da controllare)
-          </span>
-          <span className="flex items-center gap-1.5">
             <i className="size-2.5 rounded-sm border border-unavailable bg-unavailable/20" />
             Docente indisponibile
           </span>
@@ -699,6 +695,10 @@ const AZIONI_LABEL: Record<string, string> = {
   RESTORE_SNAPSHOT: "Orario ripristinato",
   SCHEDULE_APPROVED: "Orario approvato",
   REVOKE_DEROGA: "Eccezione revocata",
+  QUICK_ACTION: "Eccezione applicata",
+  CHAT_EXCLUDE_DAY: "Giorno escluso (chat)",
+  CHAT_REDUCE_WORKLOAD: "Carico ridotto (chat)",
+  CHAT_SET_SOFT_CONSTRAINT: "Preferenza impostata (chat)",
 };
 
 // Every change of the week, newest first. Each change made on a draft keeps a
