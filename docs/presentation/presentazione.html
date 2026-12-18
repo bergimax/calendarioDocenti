@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<title>Calendario Docenti - Guida all'uso</title>
+<link rel="stylesheet" href="presentazione.css">
+</head>
+<body>
+
+<!-- 1 COVER -->
+<section class="slide cover">
+  <div class="in">
+    <span class="tag">Guida per admin e segreteria</span>
+    <h1>Calendario Docenti</h1>
+    <p>Come si prepara, si controlla, si approva e si esporta l'orario settimanale, passo per passo.</p>
+  </div>
+  <div class="dom">https://orario.massimobergi.io · Esempi con dati inventati</div>
+</section>
+
+<!-- 2 COS'E -->
+<section class="slide">
+  <p class="kicker">Introduzione</p>
+  <h1>Cos'è e a chi serve</h1>
+  <div class="cols">
+    <div class="a">
+      <ul class="pl">
+        <li>Un'app web che prepara l'<b>orario di una settimana alla volta</b> (lunedì-venerdì, ore 8-14).</li>
+        <li>Un programma di calcolo (il «solver») propone l'orario rispettando le regole della scuola.</li>
+        <li>Tu lo <b>riguardi, lo correggi se serve e lo approvi</b>.</li>
+        <li>Alla fine lo <b>esporti</b> in PDF (tabellone) o in Excel.</li>
+      </ul>
+    </div>
+    <div class="b">
+      <div class="box">
+        <h3>Cosa serve per cominciare</h3>
+        <ul class="pl">
+          <li>Calendario dell'anno, docenti, classi, materie</li>
+          <li>Chi insegna a quale classe e per quante ore</li>
+          <li>Le disponibilità dei docenti a contratto</li>
+        </ul>
+      </div>
+      <p class="small mut" style="margin-top:3mm">Ogni settimana genera una bozza: il lavoro umano è controllarla e decidere.</p>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 3 RUOLI -->
+<section class="slide">
+  <p class="kicker">Introduzione</p>
+  <h1>Chi può fare cosa</h1>
+  <table class="t">
+    <tr><th style="width:44%">Area</th><th>ADMIN</th><th>SEGRETERIA</th></tr>
+    <tr><td>Vedere l'orario e le «Ore docenti», esportare PDF ed Excel</td><td>sì</td><td>sì</td></tr>
+    <tr><td>Disponibilità dei docenti (vedere e salvare)</td><td>sì</td><td>sì</td></tr>
+    <tr><td>Generare, modificare, approvare l'orario</td><td>sì</td><td>no (sola lettura)</td></tr>
+    <tr><td>Setup iniziale e «Dati scuola» (modifica)</td><td>sì</td><td>no</td></tr>
+    <tr><td>Valutazioni e pesi del solver</td><td>sì</td><td>no</td></tr>
+    <tr><td>Cambiare la propria password</td><td>sì</td><td>sì</td></tr>
+  </table>
+  <p class="small mut" style="margin-top:3mm">La segreteria vede solo Panoramica, Disponibilità, Orario e Ore docenti. Se prova un'azione vietata riceve «Permesso negato».</p>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 4 FLUSSO -->
+<section class="slide">
+  <p class="kicker">Il flusso generale</p>
+  <h1>Dal setup al tabellone</h1>
+  <div class="flow">
+    <div class="st"><span class="n">1</span><b>Setup</b><span class="d">una volta all'anno: calendario e anagrafiche</span></div><div class="ar">›</div>
+    <div class="st"><span class="n">2</span><b>Disponibilità</b><span class="d">ogni settimana, per i docenti</span></div><div class="ar">›</div>
+    <div class="st"><span class="n">3</span><b>Genera</b><span class="d">il solver prepara la bozza (30-60 s)</span></div><div class="ar">›</div>
+    <div class="st"><span class="n">4</span><b>Rivedi e modifica</b><span class="d">conflitti, celle, eccezioni</span></div><div class="ar">›</div>
+    <div class="st"><span class="n">5</span><b>Approva</b><span class="d">scala le ore e blocca la settimana</span></div><div class="ar">›</div>
+    <div class="st"><span class="n">6</span><b>Esporta</b><span class="d">PDF o Excel</span></div><div class="ar">›</div>
+    <div class="st opt"><span class="n">7</span><b>Ore docenti</b><span class="d">controlla il ritmo, anche prima di generare</span></div>
+  </div>
+  <div class="cols">
+    <div class="a"><div class="box"><h3>Stato della settimana</h3><p><span class="badge o">BOZZA</span> si può generare, correggere, tornare indietro.</p><p><span class="badge g">APPROVATO</span> bloccata: nessuna modifica o rigenerazione.</p></div></div>
+    <div class="b"><div class="box"><h3>In pagina «Orario»</h3><p>Una barra a quattro tappe ti guida: <span class="ui">Genera</span> › <span class="ui">Risolvi i problemi</span> › <span class="ui">Approva</span> › <span class="ui">Esporta</span>. Se qualche docente è fuori ritmo compare «N docenti fuori ritmo → Ore docenti».</p></div></div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 5 ACCESSO -->
+<section class="slide">
+  <p class="kicker">Come si fa</p>
+  <h1>Accedere e orientarsi</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Apri <b>https://orario.massimobergi.io</b>.</li>
+        <li>Scrivi email e password e premi <span class="ui">Entra</span>.</li>
+        <li>Arrivi alla <span class="ui">Panoramica</span>. Il menu a sinistra ha <span class="ui">Disponibilità</span>, <span class="ui">Orario</span>, <span class="ui">Ore docenti</span>, <span class="ui">Dati scuola</span>.</li>
+        <li>In basso: <span class="ui">Cambia password</span> ed <span class="ui">Esci</span>.</li>
+      </ol>
+      <div class="box red" style="margin-top:3mm"><h3>Se qualcosa non va</h3><p class="small">«Email o password non corretti»: ricontrolla i dati. Gli utenti li crea l'amministratore tecnico: non c'è registrazione.</p></div>
+    </div>
+    <div class="b">
+      <div class="win"><div class="bar">Accedi</div><div class="body">
+        <p class="xs mut" style="margin:0">Email</p><div class="btn" style="display:block;font-weight:normal;padding:2mm 3mm">nome@istituto.it</div>
+        <p class="xs mut" style="margin:1mm 0 0">Password</p><div class="btn" style="display:block;font-weight:normal;padding:2mm 3mm">••••••••</div>
+        <div class="btn p hl" style="display:block;text-align:center;margin-top:2mm;padding:2mm">Entra</div>
+      </div></div>
+      <div class="cap">Schermata di accesso (mockup)</div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 6 SETUP -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Setup guidato dell'anno</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Apri la pagina <b>/setup</b> («Setup iniziale anno»). Non è nel menu: si raggiunge dall'indirizzo.</li>
+        <li><b>1 · Caricamento file</b>: carica Calendario (PDF o CSV), Docenti, Classi, Materie, Assegnazioni, Accoppiamenti.</li>
+        <li>Premi <span class="ui">Procedi alla validazione</span>.</li>
+        <li><b>2 · Validazione e anteprima</b>: ogni file mostra <span class="badge g">OK</span> o <span class="badge rr">Errori</span>.</li>
+        <li><b>3 · Conferma</b>: scrivi nome istituto e anno formativo, poi <span class="ui">Salva e inizia</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box out"><h3>Cosa ottieni</h3><ul class="pl"><li>Anteprima con i conteggi di ogni file</li><li>«File caricati: 6/6 · Stato: …»</li><li>Salvataggio unico: scuola, classi, docenti, calendario, assegnazioni</li><li>Poi vai alla pagina Disponibilità</li></ul></div>
+      <div class="box warn" style="margin-top:3mm"><h3>Attenzione</h3><p class="small">«Salva e inizia» resta spento finché ci sono errori. Se il sistema si riavvia a metà setup, i file caricati vanno ricaricati.</p></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 7 CORREZIONI -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Correggere durante e dopo il setup</h1>
+  <div class="cols">
+    <div class="a">
+      <h2>Durante il setup</h2>
+      <ol class="steps">
+        <li>Un avviso giallo (es. docente senza assegnazioni) ha il pulsante <span class="ui">Correggi</span>.</li>
+        <li>Nel pannello «Correzione dato» scrivi <i>Campo</i> e <i>Nuovo valore</i>, poi <span class="ui">Salva correzione</span>.</li>
+        <li>Data mancante nel calendario: «Inserimento manuale calendario» (Data, Ore max giornata) e aggiungi.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <h2>Dopo il setup</h2>
+      <ol class="steps">
+        <li>Menu <span class="ui">Dati scuola</span>.</li>
+        <li>Scegli la scheda: Calendario, Docenti, Classi, Assegnazioni, Accoppiamenti.</li>
+        <li>Su ogni riga: <span class="ui">Modifica</span> o <span class="ui">Rimuovi</span> (chiede «Confermi?»).</li>
+        <li>Per aggiungere usa il modulo «Nuovo …» e premi <span class="ui">Aggiungi</span> (o <span class="ui">Aggiorna</span>).</li>
+      </ol>
+      <div class="box warn"><p class="small"><b>Errori</b> (rossi) bloccano il salvataggio; gli <b>avvisi</b> (gialli) no.</p></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 8 DATI SCUOLA -->
+<section class="slide">
+  <p class="kicker">Come si fa · Dati scuola</p>
+  <h1>Classi, docenti, assegnazioni, accoppiamenti</h1>
+  <div class="cols">
+    <div class="a w55">
+      <table class="t">
+        <tr><th style="width:28%">Scheda</th><th>Cosa contiene</th></tr>
+        <tr><td><b>Classi</b></td><td>Nome classe (es. «1A») e gruppo.</td></tr>
+        <tr><td><b>Docenti</b></td><td>Nome, email, tipo: <i>Assunto</i> (sempre disponibile) o <i>Contrattista</i> (solo nelle fasce segnate).</td></tr>
+        <tr><td><b>Assegnazioni</b></td><td>Docente + classe + tipo (<i>Singola</i> o <i>Accoppiata</i>), con <i>Ore totali</i>, <i>Ore fatte</i>, <i>Residuo</i>.</td></tr>
+        <tr><td><b>Accoppiamenti</b></td><td>Due classi che fanno lezione insieme (Classe A, Classe B, Docente).</td></tr>
+      </table>
+    </div>
+    <div class="b">
+      <div class="box"><h3>Da sapere</h3>
+        <ul class="pl small">
+          <li>Le <b>Ore fatte</b> si aggiornano da sole quando approvi una settimana.</li>
+          <li>Puoi correggerle a mano se un'approvazione ha scalato ore per errore.</li>
+          <li>Una classe accoppiata compare come <b>una sola riga</b> (es. «1A + 1B»).</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 9 CALENDARIO -->
+<section class="slide">
+  <p class="kicker">Come si fa · Dati scuola › Calendario</p>
+  <h1>Il calendario annuale</h1>
+  <div class="cols">
+    <div class="a">
+      <ol class="steps">
+        <li>Apri <span class="ui">Dati scuola</span> › <span class="ui">Calendario</span>.</li>
+        <li>Nel modulo «Nuovo giorno a calendario» scegli la <b>Data</b>.</li>
+        <li><b>Gruppo</b>: vuoto = tutte le classi; oppure PRIME, SECONDE, ecc.</li>
+        <li>Imposta <b>Ore max giornata</b> (4, 5 o 6), <b>Ingresso non prima di</b>, <b>Chiusura</b>.</li>
+        <li>Per il tirocinio: <b>Tutto il gruppo in stage</b> oppure <b>Singola classe in stage</b>.</li>
+        <li><span class="ui">Aggiungi</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box out"><h3>Effetto sull'orario</h3>
+        <ul class="pl small">
+          <li>Giorno di <b>chiusura</b>: nessuna lezione.</li>
+          <li><b>Ore max giornata</b>: la classe fa esattamente quelle ore, né più né meno.</li>
+          <li><b>Stage</b>: nessuna lezione; nel tabellone compare «STAGE» su giallo.</li>
+          <li>Giorno senza riga: si assumono 6 ore.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 10 DISPONIBILITA -->
+<section class="slide">
+  <p class="kicker">Come si fa · ADMIN e SEGRETERIA</p>
+  <h1>Disponibilità dei docenti</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Menu <span class="ui">Disponibilità</span>, scegli la <span class="ui">Settimana…</span> in alto.</li>
+        <li>Per ogni docente clicca le caselle ora × giorno: verde = disponibile.</li>
+        <li><span class="ui">Seleziona tutto</span> / <span class="ui">Pulisci</span> per riempire o svuotare.</li>
+        <li>Premi <span class="ui">Salva</span>: compare il badge <span class="badge g">Salvato</span>.</li>
+        <li>Scorciatoia: <span class="ui">Copia settimana scorsa</span> per tutti i docenti.</li>
+      </ol>
+      <p class="small mut">Gli <i>Assunti</i> sono sempre disponibili: la griglia conta davvero per i <i>Contrattisti</i>.</p>
+    </div>
+    <div class="b">
+      <div class="win"><div class="bar">Docente 1 <span class="badge">Contrattista</span><span class="sp"></span><span class="badge g">Salvato</span></div><div class="body">
+        <table class="av">
+          <tr><th></th><th>Lun</th><th>Mar</th><th>Mer</th><th>Gio</th><th>Ven</th></tr>
+          <tr><td class="h">08-09</td><td class="y"></td><td></td><td class="y"></td><td></td><td class="y"></td></tr>
+          <tr><td class="h">09-10</td><td class="y"></td><td></td><td class="y"></td><td></td><td class="y"></td></tr>
+          <tr><td class="h">10-11</td><td class="y"></td><td></td><td class="y"></td><td class="y"></td><td class="y"></td></tr>
+          <tr><td class="h">11-12</td><td></td><td></td><td class="y"></td><td class="y"></td><td></td></tr>
+          <tr><td class="h">12-13</td><td></td><td></td><td></td><td class="y"></td><td></td></tr>
+          <tr><td class="h">13-14</td><td></td><td></td><td></td><td class="y"></td><td></td></tr>
+        </table>
+        <div style="margin-top:2mm"><span class="btn">Seleziona tutto</span><span class="btn">Pulisci</span><span class="btn p">Salva</span></div>
+      </div></div>
+      <div class="cap">Griglia di disponibilità (mockup, dati inventati)</div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 11 GENERARE -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Generare e rigenerare l'orario</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Menu <span class="ui">Orario</span>: la pagina apre già sulla prossima settimana da pianificare.</li>
+        <li>Controlla la settimana nel menu in alto.</li>
+        <li>Premi <span class="ui">Genera orario</span> e attendi 30-60 secondi («Calcolo in corso…»).</li>
+        <li>Per rifarlo da capo: <span class="ui">Rigenera orario</span>; conferma l'avviso (le modifiche a mano andranno perse).</li>
+      </ol>
+      <p class="small mut">Le eccezioni attive e i pesi appresi restano valide a ogni nuova generazione.</p>
+    </div>
+    <div class="b">
+      <div class="box out"><h3>Cosa ottieni</h3>
+        <ul class="pl small">
+          <li>Il tabellone della settimana, stato <span class="badge o">BOZZA</span></li>
+          <li>Un giudizio: <b>Ottimo</b>, <b>Buono</b> o <b>Da rivedere</b>, con punteggio su 100</li>
+          <li>Il numero di problemi da risolvere</li>
+        </ul>
+      </div>
+      <div class="box red" style="margin-top:3mm"><h3>Se non riesce</h3><p class="small">Un messaggio spiega perché: vedi «Messaggi più comuni» e le FAQ.</p></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 12 TABELLONE -->
+<section class="slide">
+  <p class="kicker">Come si fa · leggere il tabellone</p>
+  <h1>Leggere il tabellone</h1>
+  <div class="cols">
+    <div class="a w55">
+      <div class="win"><div class="bar">Orario settimanale <span class="sp"></span><span class="badge rr">1 da risolvere</span><span class="btn">Esporta PDF</span><span class="btn">Esporta Excel</span></div><div class="body">
+        <div style="margin-bottom:2mm"><span class="tab">lunedi</span><span class="tab on">martedi</span><span class="tab">mercoledi</span><span class="tab">giovedi</span><span class="tab">venerdi</span></div>
+        <table class="tt">
+          <tr><th>Ora</th><th>1A</th><th>1B</th><th>2A</th><th>2B</th></tr>
+          <tr><td class="hr">08:00</td><td class="l">Docente 1</td><td class="l">Docente 2</td><td class="l">Docente 3</td><td class="st">STAGE</td></tr>
+          <tr><td class="hr">09:00</td><td class="l">Docente 1</td><td class="un">Docente 4</td><td class="l">Docente 3</td><td class="st">STAGE</td></tr>
+          <tr><td class="hr">10:00</td><td class="cf">Docente 2</td><td class="l">Docente 5</td><td class="l">Docente 6</td><td class="st">STAGE</td></tr>
+          <tr><td class="hr">11:00</td><td class="l">Docente 5</td><td class="fr">Libera</td><td class="sc">Scoperta</td><td class="st">STAGE</td></tr>
+        </table>
+      </div></div>
+      <div class="cap">Mockup con dati inventati</div>
+    </div>
+    <div class="b">
+      <div class="legend" style="line-height:1.9">
+        <span><i style="background:#e9ecfc;border-left:1mm solid var(--brand)"></i>Lezione</span><br>
+        <span><i style="background:#fbe3e1;border-left:1mm solid var(--conflict)"></i>Problema</span><br>
+        <span><i style="background:#f1e1fa;border-left:1mm solid var(--una)"></i>Docente indisponibile</span><br>
+        <span><i style="border:0.3mm dashed #888"></i>Libera</span>
+        <span><i style="background:#ffe94d"></i>STAGE</span><br>
+        <span><i style="background:#fbe3e1;border:0.3mm solid var(--conflict)"></i>Scoperta (ora senza lezione da coprire)</span>
+      </div>
+      <ul class="pl small" style="margin-top:2mm">
+        <li>Schede lunedì-venerdì; una colonna per classe.</li>
+        <li>Clic sul <b>nome del docente</b>: evidenzia dove insegna.</li>
+        <li>Lezione accoppiata: cella unita su più classi.</li>
+        <li>Ore in più o in meno dei docenti <b>non colorano</b> le celle: vedi «Ore docenti».</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 13 CONFLITTI -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Conflitti: accettare o liberare</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Clicca una cella rossa: sotto il tabellone compare la fascia «Problema» con la spiegazione.</li>
+        <li><span class="ui">Approva</span>: accetti il problema, sparisce e la cella torna blu.</li>
+        <li><span class="ui">Rifiuta</span>: la lezione viene tolta e l'ora resta <b>Libera</b>.</li>
+        <li>Se c'è un pulsante di eccezione (es. «Autorizza giornata mono-classe») premilo, scegli <i>Vale sempre</i> se vuoi, conferma con <span class="ui">Sì</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="win"><div class="body" style="background:#fff;border-left:1.2mm solid var(--conflict)">
+        <p style="margin:0 0 1mm;font-weight:bold;color:var(--conflict);font-size:11.7pt">PROBLEMA</p>
+        <p class="xs">Docente 2: oltre 4 ore con la stessa classe nello stesso giorno. <b style="color:var(--brand)">Autorizza giornata mono-classe</b></p>
+        <span class="btn p">Approva</span><span class="btn">Rifiuta</span>
+        <p class="xs mut" style="margin:1mm 0 0">Approva: il problema sparisce. Rifiuta: la lezione viene tolta e l'ora resta libera.</p>
+      </div></div>
+      <div class="cap">Fascia conflitto (mockup; testo del problema inventato)</div>
+      <div class="box out" style="margin-top:3mm"><h3>Messaggi</h3><p class="small">«Problema accettato.» · «Ora liberata.»</p></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 14 ASSEGNARE/SPOSTARE -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Assegnare o spostare una lezione</h1>
+  <div class="cols">
+    <div class="a">
+      <h2>Ora libera o scoperta</h2>
+      <ol class="steps">
+        <li>Clicca la cella <b>Libera</b> (o «Scoperta»).</li>
+        <li>Nel pannello a destra «Assegna ora libera» scegli <i>Docente e tipo (in coppia / singola)</i>.</li>
+        <li>Premi <span class="ui">Assegna</span>.</li>
+        <li>Se forza regole compare l'elenco: <span class="ui">Forza comunque</span> o <span class="ui">Annulla</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <h2>Lezione già presente</h2>
+      <ol class="steps">
+        <li>Clicca la cella: pannello «Lezione».</li>
+        <li><span class="ui">Rimuovi la lezione (ora libera)</span>, oppure <span class="ui">Sostituisci</span> il docente.</li>
+        <li>Per spostarla: «Sposta in un'altra ora o a un altro docente», scegli Giorno, Ora, Docente e premi <span class="ui">Salva e ricalcola</span>.</li>
+      </ol>
+      <div class="box warn"><p class="small">Ogni modifica ricalcola punteggio e conflitti. La modifica è rifiutata se supera le ore massime della classe nel giorno o se la settimana è già approvata.</p></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 15 DEROGHE -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Eccezioni (deroghe) e azioni rapide</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>In fondo alla pagina Orario apri <span class="ui">Altre opzioni (per esperti)</span>.</li>
+        <li>Scegli l'eccezione, es. <span class="ui">Autorizza inizio posticipato di venerdì</span>.</li>
+        <li>Indica, se serve, Classe, Docente, Giorno, Ore massime.</li>
+        <li>Spunta <i>Vale sempre, non solo per questa settimana</i> se vuoi.</li>
+        <li><span class="ui">Applica e ricalcola</span>. Messaggio: «Eccezione applicata · nuovo punteggio N».</li>
+        <li>Per toglierla: sezione <b>Eccezioni attive</b> › <span class="ui">Revoca</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box"><h3>Le nove azioni</h3>
+        <ul class="pl xs" style="columns:1">
+          <li>Forza ore teoria</li>
+          <li>Riduci ore docente a contratto</li>
+          <li>Autorizza uscita anticipata</li>
+          <li>Autorizza giornata breve</li>
+          <li>Eccezione disponibilità</li>
+          <li>Autorizza giornata mono-classe</li>
+          <li>Autorizza inizio posticipato di venerdì</li>
+          <li>Autorizza più ore in coppia</li>
+          <li>Autorizza blocco pratica corto</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 16 CHAT -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Chat con l'assistente AI</h1>
+  <div class="cols">
+    <div class="a">
+      <ul class="pl">
+        <li>Un pannello chat in cui chiedere in italiano: spostare una lezione, escludere un giorno per un docente, ridurre ore, alzare il tetto di ore di teoria.</li>
+        <li>Se manca un dato, l'assistente fa una domanda di chiarimento.</li>
+        <li>Le richieste approvate rigenerano l'orario con quel vincolo in più.</li>
+      </ul>
+    </div>
+    <div class="b">
+      <div class="box warn"><h3>Stato attuale</h3>
+        <p><b>Il pannello chat è presente nel programma ma oggi è spento</b> nell'interfaccia. Per avere lo stesso risultato usa le funzioni manuali: assegna/sposta una lezione, eccezioni, rigenera.</p>
+        <p class="small mut">Per attivarlo servono un intervento tecnico e una chiave del servizio AI.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 17 CRONOLOGIA -->
+<section class="slide">
+  <p class="kicker">Novità · solo ADMIN modifica</p>
+  <h1>Cronologia modifiche e «Torna a prima»</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Sotto il tabellone apri <span class="ui">Cronologia modifiche (N)</span>.</li>
+        <li>Vedi ogni cambiamento con data, ora e l'<b>email</b> di chi l'ha fatto, dal più recente.</li>
+        <li>Su una voce premi <span class="ui">Torna a prima</span>: la settimana torna com'era <b>prima</b> di quella modifica.</li>
+        <li>Messaggio: «Orario ripristinato.» (il ripristino compare in cronologia).</li>
+      </ol>
+      <div class="box warn"><p class="small" style="margin:0"><b>Quando approvi</b>, le copie temporanee spariscono: il registro resta, «Torna a prima» no. Le eccezioni attive restano valide.</p></div>
+    </div>
+    <div class="b">
+      <div class="win"><div class="bar">Cronologia modifiche (4)</div><div class="body" style="font-size:10.5pt"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5mm"><span>18/12 10:42 · Lezione spostata · admin@esempio.it</span><b class="ui">Torna a prima</b></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5mm"><span>18/12 10:40 · Eccezione applicata · admin@esempio.it</span><b class="ui">Torna a prima</b></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5mm"><span>18/12 10:31 · Giorno escluso (chat) · admin@esempio.it</span><b class="ui">Torna a prima</b></div><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.5mm"><span>18/12 10:20 · Orario generato · admin@esempio.it</span><b class="ui">Torna a prima</b></div></div></div>
+      <div class="cap">Mockup con voci inventate</div>
+      <p class="xs mut" style="margin-top:2mm">Altre voci: Ora liberata, Orario ripristinato, Orario approvato, Eccezione revocata, Eccezione applicata, Giorno escluso (chat), Carico ridotto (chat), Preferenza impostata (chat).</p>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 18 APPROVAZIONE -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Approvare la settimana</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Verifica che i problemi siano a zero («Nessun problema»).</li>
+        <li>In basso a destra premi <span class="ui">Approva settimana</span>.</li>
+        <li>Leggi l'avviso: le ore vengono scalate e l'orario non si modifica più. Conferma.</li>
+        <li>Il pulsante diventa <b>Approvato</b>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box out"><h3>Cosa ottieni</h3>
+        <ul class="pl small">
+          <li>Stato <span class="badge g">APPROVATO</span>: niente più modifiche o rigenerazioni</li>
+          <li>Messaggio «Orario approvato. Scalate N ore dal monte ore residuo.»</li>
+          <li>Ogni lezione toglie 1 ora dal residuo del docente per quella classe (una lezione in coppia scala entrambe le classi)</li>
+          <li>Le ore non svolte restano nel residuo e le recuperano le settimane successive</li>
+        </ul>
+      </div>
+      <p class="small mut" style="margin-top:2mm">Riapprovare non scala due volte. Non esiste «annulla approvazione»: se serve, correggi le <i>Ore fatte</i> in Assegnazioni.</p>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 18b ORE DOCENTI 1 -->
+<section class="slide">
+  <p class="kicker">Come si fa · ADMIN e SEGRETERIA (sola lettura)</p>
+  <h1>Ore docenti: come sta andando ognuno</h1>
+  <div class="cols">
+    <div class="a w40">
+      <ol class="steps" style="font-size:15.5pt">
+        <li>Menu <span class="ui">Ore docenti</span> (o la scheda nella Panoramica).</li>
+        <li>Leggi la tabella: una riga per docente.</li>
+        <li>Spunta <span class="ui">Solo problemi</span> per vedere solo chi è da controllare.</li>
+        <li>Clicca una riga: a destra si apre il dettaglio.</li>
+      </ol>
+      <p class="small mut">In alto: «N settimane utili da …» e «N da controllare». Le settimane utili sono quelle rimaste con almeno un giorno di lezione.</p>
+    </div>
+    <div class="b">
+      <div class="win"><div class="bar">Ore docenti <span class="sp"></span><span class="badge o">2 da controllare</span></div><div class="body">
+        <table class="tt" style="font-size:8.6pt;border-spacing:.6mm">
+          <tr><th style="font-size:7.6pt">Docente</th><th style="font-size:7.6pt">Fatte</th><th style="font-size:7.6pt">Residuo</th><th style="font-size:7.6pt">Servono/sett</th><th style="font-size:7.6pt">Disponibili/sett</th><th style="font-size:7.6pt">Andamento</th><th style="font-size:7.6pt">Stato</th></tr>
+          <tr><td>Docente 1</td><td>42h</td><td>58h</td><td>4h</td><td>12h</td><td>▂▃▄▄▅</td><td><span class="badge g">In linea</span></td></tr>
+          <tr><td>Docente 2</td><td>20h</td><td>80h</td><td>9h</td><td>6h</td><td>▂▂▃▂▂</td><td><span class="badge rr">Non raggiungibile</span></td></tr>
+          <tr><td>Docente 3</td><td>30h</td><td>70h</td><td>6h</td><td>12h</td><td>▁▂▂▁▂</td><td><span class="badge o">In ritardo</span></td></tr>
+          <tr><td>Docente 4</td><td>100h</td><td>0h</td><td>—</td><td>10h</td><td>▅▅▄▃▂</td><td><span class="badge">Completato</span></td></tr>
+        </table>
+      </div></div>
+      <div class="cap">Mockup con dati inventati</div>
+      <p class="xs mut" style="margin-top:2mm"><b>Servono/sett</b> = residuo ÷ settimane utili. <b>Disponibili/sett</b> = ore segnate disponibili nell'ultima disponibilità salvata. <b>Andamento</b>: ultime settimane (barre piene = approvate, chiare = bozza).</p>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 18c ORE DOCENTI 2 -->
+<section class="slide">
+  <p class="kicker">Output previsti · Ore docenti</p>
+  <h1>Gli stati e il pannello di dettaglio</h1>
+  <div class="cols">
+    <div class="a w55">
+      <table class="t" style="font-size:12pt">
+        <tr><td style="white-space:nowrap"><span class="badge rr">Non raggiungibile</span></td><td>Servono più ore a settimana di quelle disponibili: da solo il solver non può arrivarci.</td></tr>
+        <tr><td><span class="badge o">In ritardo</span></td><td>Ritmo recente più di 1 ora sotto il necessario.</td></tr>
+        <tr><td><span class="badge o">In anticipo</span></td><td>Ritmo recente più di 1 ora sopra il necessario.</td></tr>
+        <tr><td><span class="badge g">In linea</span></td><td>Ritmo entro 1 ora dal necessario.</td></tr>
+        <tr><td><span class="badge">Completato</span></td><td>Residuo a zero.</td></tr>
+      </table>
+      <p class="xs mut" style="margin-top:2mm">Ritmo recente = media delle ultime 3 settimane approvate.</p>
+    </div>
+    <div class="b">
+      <div class="win"><div class="bar">Docente 2 <span class="badge rr">Non raggiungibile</span></div><div class="body">
+        <div style="font-size:10.4pt;border-left:1mm solid var(--conflict);background:#fbe3e1;padding:1.5mm 2mm;margin-bottom:2mm">Servono 9h a settimana, ne sono disponibili 6.</div>
+        <svg viewBox="0 0 320 90" width="100%" height="34mm"><g fill="#4a56d8"><rect x="6" y="44" width="22" height="36"/><rect x="34" y="40" width="22" height="40"/><rect x="62" y="48" width="22" height="32"/><rect x="90" y="42" width="22" height="38"/></g><g fill="#b9bddb"><rect x="118" y="46" width="22" height="34"/><rect x="146" y="50" width="22" height="30"/></g><line x1="0" x2="320" y1="22" y2="22" stroke="#d99a14" stroke-width="2" stroke-dasharray="5 4"/><text x="200" y="16" font-size="10" fill="#9a6b00">necessarie a settimana</text></svg>
+        <p class="xs mut" style="margin:0">Barre piene: settimane approvate · chiare: bozza · linea tratteggiata: ore necessarie. Sotto: ore fatte/residuo <b>per classe</b>.</p>
+      </div></div>
+      <div class="cap">Mockup con dati inventati</div>
+    </div>
+  </div>
+  <div class="box warn" style="margin-top:1mm;padding:2.5mm 5mm"><h3>Se è «Non raggiungibile»</h3><p class="small" style="margin:0">Aggiungi disponibilità in <span class="ui">Disponibilità</span>, riduci le ore da fare in <span class="ui">Dati scuola → Assegnazioni</span>, oppure conta su più settimane utili (calendario).</p></div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 19 EXPORT -->
+<section class="slide">
+  <p class="kicker">Come si fa · ADMIN e SEGRETERIA</p>
+  <h1>Esportare in PDF o Excel</h1>
+  <div class="cols">
+    <div class="a">
+      <ol class="steps">
+        <li>In alto a destra, nella pagina Orario, scegli la settimana.</li>
+        <li><span class="ui">Esporta PDF</span>: il tabellone si apre in una nuova scheda; stampalo o salvalo.</li>
+        <li><span class="ui">Esporta Excel</span>: si scarica un file .xlsx.</li>
+      </ol>
+      <p class="small mut">Si può esportare in qualunque stato, anche la bozza.</p>
+    </div>
+    <div class="b">
+      <div class="box out"><h3>Com'è fatto il file</h3>
+        <ul class="pl small">
+          <li>PDF: una pagina A4 orizzontale, titolo e settimana («dal 5 al 9 Ottobre»)</li>
+          <li>Intestazione rossa: DATA, Orario e le classi</li>
+          <li>Cinque blocchi (lunedì-venerdì), ore 8-9 … 13-14</li>
+          <li>Nelle celle solo il <b>cognome</b> del docente; «STAGE» su giallo</li>
+          <li>Excel: stessa struttura, foglio «Orario»</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 20 VALUTAZIONI -->
+<section class="slide">
+  <p class="kicker">Come si fa · solo ADMIN</p>
+  <h1>Valutazioni e pesi</h1>
+  <div class="cols">
+    <div class="a w50">
+      <ol class="steps">
+        <li>Nel pannello a destra apri <span class="ui">Voto e preferenze (avanzato)</span>.</li>
+        <li>«Valuta questo orario»: da 1 a 5 stelle.</li>
+        <li>Facoltativo: scegli i motivi («Cosa non va?») e scrivi una nota.</li>
+        <li><span class="ui">Salva valutazione</span> › «Valutazione salvata.»</li>
+        <li>In <span class="ui">Apprendimento dai voti</span> compaiono proposte: <span class="ui">Applica</span> oppure <span class="ui">Ripristina predefiniti</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box"><h3>Come funziona</h3>
+        <ul class="pl small">
+          <li>Una proposta nasce con almeno <b>2 voti bassi</b> (fino a 3 stelle) con lo stesso motivo.</li>
+          <li>Propone di dare più importanza a quella regola.</li>
+          <li><b>Nulla cambia da solo</b>: decidi tu, e vale dalla generazione successiva.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 21 ACCOUNT -->
+<section class="slide">
+  <p class="kicker">Come si fa · tutti</p>
+  <h1>Account e password</h1>
+  <div class="cols">
+    <div class="a">
+      <ol class="steps">
+        <li>In basso nel menu premi <span class="ui">Cambia password</span>.</li>
+        <li>Scrivi <i>Password attuale</i>, <i>Nuova password</i> (almeno 8 caratteri) e <i>Conferma</i>.</li>
+        <li><span class="ui">Salva nuova password</span>.</li>
+        <li>Per uscire: <span class="ui">Esci</span>.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box out"><h3>Cosa succede</h3><ul class="pl small"><li>Le altre sessioni aperte con lo stesso utente vengono chiuse; questa resta attiva.</li><li>Le sessioni durano 7 giorni.</li></ul></div>
+      <div class="box red" style="margin-top:3mm"><h3>Errori comuni</h3><ul class="pl small"><li>«La conferma non coincide con la nuova password.»</li><li>Password attuale errata, nuova troppo corta o uguale alla vecchia.</li></ul></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 22 OUTPUT -->
+<section class="slide">
+  <p class="kicker">Output previsti</p>
+  <h1>Cosa vedi o ottieni a ogni operazione</h1>
+  <table class="t" style="font-size:12.6pt">
+    <tr><th style="width:26%">Operazione</th><th>Risultato</th></tr>
+    <tr><td>Generare</td><td>Tabellone in <span class="badge o">BOZZA</span>; giudizio Ottimo / Buono / Da rivedere + punteggio su 100 (internamente livello A, B, C); N problemi</td></tr>
+    <tr><td>Conflitti</td><td>Elenco dei problemi nel tabellone (celle rosse) con spiegazione e eventuale eccezione suggerita</td></tr>
+    <tr><td>Modifiche e eccezioni</td><td>Nuovo punteggio e nuovi conflitti; voce nella cronologia</td></tr>
+    <tr><td>Approvare</td><td><span class="badge g">APPROVATO</span>, ore scalate dal monte ore, settimana bloccata</td></tr>
+    <tr><td>Ore docenti</td><td>Tabella con ore fatte, residuo, ore necessarie e disponibili a settimana, andamento e stato (In linea, In ritardo…); riquadro «N docenti fuori ritmo» in Orario</td></tr>
+    <tr><td>Esportare</td><td>PDF del tabellone, file Excel «Orario»</td></tr>
+    <tr><td>Valutare</td><td>Voto salvato; eventuali proposte di nuovi pesi</td></tr>
+  </table>
+  <p class="xs mut" style="margin-top:2mm">Punteggio: A se sopra 95, B sopra 80, C altrimenti. L'etichetta «Da rivedere» compare anche con punteggio alto se restano problemi aperti.</p>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 23 MESSAGGI -->
+<section class="slide">
+  <p class="kicker">Output previsti</p>
+  <h1>Messaggi più comuni e cosa significano</h1>
+  <table class="t" style="font-size:12.3pt">
+    <tr><th style="width:44%">Messaggio</th><th>Significato</th></tr>
+    <tr><td>Per questa settimana non c'è ancora un orario…</td><td>Normale: premi «Genera orario».</td></tr>
+    <tr><td>Orario approvato. Scalate N ore dal monte ore residuo.</td><td>Approvazione riuscita.</td></tr>
+    <tr><td>Eccezione applicata · nuovo punteggio N</td><td>Eccezione accettata e orario ricalcolato.</td></tr>
+    <tr><td>Problema accettato. / Ora liberata. / Orario ripristinato.</td><td>Conferme di Approva, Rifiuta, Torna a prima.</td></tr>
+    <tr><td>Questa assegnazione forza delle regole: confermi?</td><td>La lezione rompe una regola derogabile; «Forza comunque» la salva e la segnala.</td></tr>
+    <tr><td>Assegnazione non possibile: viola una regola non derogabile</td><td>Non si può forzare (es. troppe ore nel giorno).</td></tr>
+    <tr><td>Quest'ora ha già una lezione: sostituiscila o rimuovila…</td><td>Usa «Sostituisci» o «Rimuovi la lezione».</td></tr>
+    <tr><td>Schedule is approved and locked… (in inglese)</td><td>Settimana già approvata: non si modifica.</td></tr>
+    <tr><td>Permesso negato: account in sola lettura</td><td>Azione riservata all'ADMIN.</td></tr>
+  </table>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 24 MESSAGGI GENERAZIONE -->
+<section class="slide">
+  <p class="kicker">Output previsti</p>
+  <h1>Quando la generazione non va a buon fine</h1>
+  <div class="cols">
+    <div class="a">
+      <div class="box red"><h3>Generazione non riuscita</h3>
+        <p class="small"><b>«Schedule generation failed: constraints are contradictory.»</b> (orario impossibile). Seguono l'elenco dei conflitti e le <i>Deroghe suggerite</i>: sono le eccezioni che sbloccano il calcolo.</p>
+      </div>
+      <div class="box warn" style="margin-top:3mm"><h3>Orario parziale</h3>
+        <p class="small"><b>«Nessun orario completo possibile: generato il migliore disponibile…»</b>: l'orario esiste ma alcune ore sono «Scoperta» e segnalate come problemi.</p>
+      </div>
+    </div>
+    <div class="b">
+      <div class="box"><h3>Tempo scaduto</h3>
+        <p class="small"><b>«Solver did not converge within time limit (60s)…»</b>: riprova; se si ripete, applica una eccezione o controlla i dati.</p>
+      </div>
+      <div class="box" style="margin-top:3mm"><h3>Settimana già approvata</h3>
+        <p class="small"><b>«Schedule is approved and locked; cannot regenerate.»</b> I pulsanti Genera e Rigenera sono spenti.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 25 REGOLE 1 -->
+<section class="slide">
+  <p class="kicker">Le regole del solver</p>
+  <h1>Cosa rispetta sempre</h1>
+  <div class="cols">
+    <div class="a">
+      <ul class="pl">
+        <li><b>Un docente non può essere in due classi</b> nella stessa ora (tranne le lezioni accoppiate).</li>
+        <li>Ogni classe ha <b>esattamente le ore del giorno</b> segnate nel calendario: 4, 5 o 6.</li>
+        <li>Le lezioni di una classe formano <b>un unico blocco</b>, senza buchi.</li>
+        <li><b>Giorni di chiusura</b> e <b>stage</b>: nessuna lezione.</li>
+      </ul>
+    </div>
+    <div class="b">
+      <ul class="pl">
+        <li>Le classi accoppiate hanno <b>stesso docente, giorno e ora</b>.</li>
+        <li>Un <b>contrattista</b> insegna solo dove è disponibile.</li>
+        <li>Un <b>assunto</b> non supera le ore residue di ogni assegnazione.</li>
+        <li>Se un ingresso è posticipato, nessuna lezione prima di quell'ora.</li>
+      </ul>
+      <div class="box"><p class="small">Se queste regole non permettono un orario completo, la settimana risulta «impossibile».</p></div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 26 REGOLE 2 -->
+<section class="slide">
+  <p class="kicker">Le regole del solver</p>
+  <h1>Regole che si possono derogare</h1>
+  <table class="t" style="font-size:13.7pt">
+    <tr><th style="width:55%">Regola</th><th>Eccezione che la sblocca</th></tr>
+    <tr><td><b>Venerdì</b>: le classi iniziano alle 8:00</td><td>Autorizza inizio posticipato di venerdì</td></tr>
+    <tr><td><b>Pratica</b>: blocco di almeno 3 ore (o tutta la capienza se minore)</td><td>Autorizza blocco pratica corto</td></tr>
+    <tr><td>Massimo 4 ore al giorno con la stessa classe</td><td>Autorizza giornata mono-classe</td></tr>
+    <tr><td>Massimo 1 ora al giorno in coppia per docente</td><td>Autorizza più ore in coppia</td></tr>
+    <tr><td>Contrattista: se lavora, almeno 3 ore al giorno</td><td>Autorizza giornata breve</td></tr>
+    <tr><td>Disponibilità del contrattista</td><td>Eccezione disponibilità</td></tr>
+    <tr><td>Max 2 ore consecutive di teoria con la stessa classe</td><td>Forza ore teoria</td></tr>
+  </table>
+  <p class="small mut" style="margin-top:2mm">Il solver le rompe solo se non c'è alternativa e le segnala sempre. Sono poi <i>preferenze</i>: classe che inizia alle 8, ore vicine al target, niente buchi per i contrattisti.</p>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 27 PRIORITA -->
+<section class="slide">
+  <p class="kicker">Le regole del solver</p>
+  <h1>Chi cede per primo</h1>
+  <div class="cols">
+    <div class="a">
+      <ol class="steps">
+        <li><b>Ore di classe da coprire</b>: la regola più forte, non si scambia mai con una preferenza.</li>
+        <li><b>Regole derogabili</b> (venerdì, pratica, 4 ore, coppie): cedono solo senza alternative e vengono segnalate.</li>
+        <li><b>Ore della settimana vicine al target</b> di ogni docente.</li>
+        <li><b>Preferenze</b>, regolabili con i voti.</li>
+      </ol>
+    </div>
+    <div class="b">
+      <div class="box"><h3>Il target ore</h3>
+        <p class="small">Ogni settimana il sistema calcola quante ore far fare: <b>ore residue ÷ settimane rimaste</b>. Per questo conta approvare ogni settimana: scala il residuo e le ore saltate si recuperano.</p>
+        <p class="small">Una differenza dal target non è un errore e non colora il tabellone: la trovi nella pagina <span class="ui">Ore docenti</span>.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 28 FAQ -->
+<section class="slide">
+  <p class="kicker">Domande frequenti</p>
+  <h1>Cosa fare se…</h1>
+  <div class="cols">
+    <div class="a">
+      <p class="q">L'orario risulta impossibile (infeasible)</p>
+      <p>Leggi i conflitti e le <i>Deroghe suggerite</i>. Applicale da «Altre opzioni» (o con una eccezione sul singolo problema) e rigenera. Controlla anche calendario e disponibilità.</p>
+      <p class="q">Restano ore «Scoperta»</p>
+      <p>Mancano docenti disponibili o ore residue. Clicca la cella e assegna a mano un docente, oppure aggiungi disponibilità/ore.</p>
+    </div>
+    <div class="b">
+      <p class="q">La settimana è già approvata</p>
+      <p>È bloccata. Non c'è annullamento: per correggere ore scalate per errore modifica «Ore fatte» in Assegnazioni.</p>
+      <p class="q">Ho sbagliato una modifica</p>
+      <p>Apri «Cronologia modifiche» e premi «Torna a prima» sulla voce giusta (solo in bozza).</p>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 29 FAQ 2 -->
+<section class="slide">
+  <p class="kicker">Domande frequenti</p>
+  <h1>Altre situazioni</h1>
+  <div class="cols">
+    <div class="a">
+      <p class="q">Un docente a contratto non compare mai</p>
+      <p>Senza disponibilità registrata è trattato come indisponibile tutta la settimana. Compila la griglia in «Disponibilità» e rigenera.</p>
+      <p class="q">Vedo l.orario ma non posso modificarlo</p>
+      <p>L'account SEGRETERIA non può generare o modificare: serve un ADMIN.</p>
+    </div>
+    <div class="b">
+      <p class="q">Il tabellone mostra un cognome troncato</p>
+      <p>Nel PDF compare solo la prima parola del nome docente: per i cognomi composti è un limite noto.</p>
+      <p class="q">Il PDF o l'Excel non si apre</p>
+      <p>Riprova dalla pagina Orario: il file richiede di essere collegati. Se la sessione è scaduta, accedi di nuovo.</p>
+    </div>
+  </div>
+  <div class="foot">Calendario Docenti · Guida</div><div class="num"></div>
+</section>
+
+<!-- 30 CHIUSURA -->
+<section class="slide sec">
+  <div class="in">
+    <p class="kicker">In sintesi</p>
+    <h1>Setup, disponibilità, genera, rivedi, approva, esporta</h1>
+    <p class="mut" style="font-size:19.5pt">Guida per l'app su https://orario.massimobergi.io<br>Tutti gli esempi di questa presentazione sono dati inventati.</p>
+  </div>
+</section>
+
+</body>
+</html>

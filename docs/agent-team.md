@@ -12,6 +12,7 @@ approves production deploys.
 | **Tester** | Adds regression/integration tests, hunts edge cases, keeps `make test` green | Issue, diff | Tests, bug issues | Weaken a test to make it pass |
 | **Reviewer** | Reviews the PR against acceptance criteria, hard rules, security (data leaks) | PR diff | Review comments, approve/request changes | Approve without CI green |
 | **Release/Ops** | Maintains CI/CD, Docker, deploy scripts, observability stack | Issues labelled `ops` | Workflow/compose changes | Deploy to prod without the gate |
+| **Presentation agent** | Produces the user-facing PDF deck (how the app works, how to do each task, expected outputs) from `specs.md` and the real UI labels. Definition: `.claude/agents/presentation-pdf.md` | `specs.md`, frontend routes, demo data | `docs/presentation/` (HTML + PDF) | Use real school data, change app code, commit or deploy |
 | **On-call agent** | Wakes on an alert, diagnoses with telemetry, opens a fix PR | Alert webhook payload, logs/traces | PR (or issue) with root cause and fix | Push to `master`, touch prod data, deploy |
 
 ## Handoffs
