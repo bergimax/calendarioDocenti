@@ -3,7 +3,7 @@
 | Environment | URL | Trigger | Gate |
 |---|---|---|---|
 | dev | local `make up` / CI-built images | every merge to `master` (CD job `deploy-dev`) | CI green |
-| production | https://130-110-14-231.sslip.io | `deploy-prod` job | **manual approval** (GitHub `production` environment) |
+| production | https://orario.massimobergi.io | `deploy-prod` job | **manual approval** (GitHub `production` environment) |
 
 Pipeline: `.github/workflows/ci.yml` (tests on every PR and push) →
 `.github/workflows/cd.yml` (build images, deploy dev automatically, production after

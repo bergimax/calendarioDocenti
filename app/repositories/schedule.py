@@ -8,6 +8,7 @@ from app.models import (
     DisponibilitaSettimanale, CalendarioAnnuale, MonteOreAnnuale, ClasseAccoppiata, Scuola
 )
 from app.domain.solver import ScheduleContext, AssegnazioneDati, DisponibilitaDati, CalendarioDati
+from app.repositories import history
 import logging
 
 logger = logging.getLogger(__name__)
@@ -255,6 +256,7 @@ class ScheduleRepository:
                 OrarioSettimanale.settimana_inizio == week_start,
             ).first()
 
+            before = history.capture_state(self.db, orario) if orario else None
             if orario:
                 self.db.query(SlotLezione).filter(
                     SlotLezione.orario_settimanale_id == orario.id
@@ -295,6 +297,10 @@ class ScheduleRepository:
                 )
                 self.db.add(slot_obj)
 
+            history.record_change(
+                self.db, scuola_id, orario, "GENERATE",
+                {"n_slots": len(slots), "quality_level": quality_level}, before,
+            )
             self.db.commit()
             logger.info(f"Schedule saved: {orario.id}")
             return orario.id

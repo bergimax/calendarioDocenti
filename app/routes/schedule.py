@@ -282,6 +282,26 @@ def approve_schedule(
         raise HTTPException(status_code=500, detail=str(e))
 
 
+@router.get("/schedule/{week_start}/history")
+def get_schedule_history(week_start: date, db: Session = Depends(get_db)) -> Dict[str, Any]:
+    """Change log of the week plus the snapshots it can be restored to."""
+    result = ScheduleService(db).get_history(_get_current_school_id(), week_start)
+    if result is None:
+        raise HTTPException(status_code=404, detail="No schedule found for this week")
+    return result
+
+
+@router.post("/schedule/{week_start}/snapshots/{snapshot_id}/restore")
+def restore_schedule_snapshot(
+    week_start: date, snapshot_id: str, db: Session = Depends(get_db),
+) -> Dict[str, Any]:
+    """Go back to a snapshot taken before an earlier change (draft weeks only)."""
+    result = ScheduleService(db).restore_snapshot(_get_current_school_id(), week_start, snapshot_id)
+    if result.get("status") == "not_found":
+        raise HTTPException(status_code=404, detail=result["message"])
+    return result
+
+
 @router.get("/schedule/{week_start}/export-pdf")
 def export_pdf(
     week_start: date,

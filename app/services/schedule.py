@@ -23,6 +23,9 @@ QUICK_ACTIONS = {
 }
 
 
+from app.repositories import history
+
+
 class ScheduleService:
     """Business logic for schedule generation and management."""
 
@@ -514,6 +517,7 @@ class ScheduleService:
 
         quality_score, quality_level, n_conflicts = solver.calculate_quality_score()
         try:
+            before = history.capture_state(self.db, orario)
             for j in to_remove:
                 self.db.delete(j)
             paired = len(group) > 1
@@ -532,12 +536,13 @@ class ScheduleService:
             orario.quality_score = quality_score
             orario.quality_level = quality_level
             orario.n_conflitti_soft = n_conflicts
-            self.db.add(AuditLog(
-                scuola_id=scuola_id, orario_settimanale_id=orario.id, azione="ASSIGN_SLOT",
-                dettagli={"classe_id": classe_id, "giorno": giorno, "ora_inizio": ora_inizio,
-                          "docente_id": docente_id, "materia_id": materia_id,
-                          "classi": to_add, "sostituite": replaced},
-            ))
+            history.record_change(
+                self.db, scuola_id, orario, "ASSIGN_SLOT",
+                {"classe_id": classe_id, "giorno": giorno, "ora_inizio": ora_inizio,
+                 "docente_id": docente_id, "materia_id": materia_id,
+                 "classi": to_add, "sostituite": replaced},
+                before,
+            )
             self.db.commit()
         except Exception as e:
             self.db.rollback()
@@ -645,6 +650,7 @@ class ScheduleService:
             return {"status": "error", "message": "Schedule is approved and locked from modifications"}
 
         try:
+            before = history.capture_state(self.db, orario)
             if approve:
                 approve = self._expand_to_paired_classes(scuola_id, week_start, approve)
                 for chiave in approve:
@@ -685,9 +691,7 @@ class ScheduleService:
                 dettagli = {"classe_id": classe_id, "giorno": giorno, "ora_inizio": ora}
                 azione = "REJECT_CONFLICT"
 
-            self.db.add(AuditLog(
-                scuola_id=scuola_id, orario_settimanale_id=orario.id, azione=azione, dettagli=dettagli,
-            ))
+            history.record_change(self.db, scuola_id, orario, azione, dettagli, before)
             self.db.commit()
         except Exception as e:
             self.db.rollback()
@@ -895,6 +899,42 @@ class ScheduleService:
             "senza_monte_ore": senza_monte,
         }
 
+    def _orario_of_week(self, scuola_id: str, week_start: date):
+        from app.models import OrarioSettimanale
+        return self.db.query(OrarioSettimanale).filter(
+            OrarioSettimanale.scuola_id == scuola_id,
+            OrarioSettimanale.settimana_inizio == week_start,
+        ).first()
+
+    def get_history(self, scuola_id: str, week_start: date) -> Optional[Dict[str, Any]]:
+        """The week's change log and the snapshots it can be restored to."""
+        orario = self._orario_of_week(scuola_id, week_start)
+        if not orario:
+            return None
+        return {
+            "stato": orario.stato,
+            "log": history.list_log(self.db, orario),
+            "snapshots": history.list_snapshots(self.db, orario),
+        }
+
+    def restore_snapshot(self, scuola_id: str, week_start: date, snapshot_id: str) -> Dict[str, Any]:
+        """Go back to a snapshot of this week (only while it is still a draft)."""
+        orario = self._orario_of_week(scuola_id, week_start)
+        if not orario:
+            return {"status": "error", "message": "No schedule found for this week"}
+        if orario.stato == "APPROVATO":
+            return {"status": "error", "message": "Schedule is approved and locked from modifications"}
+        try:
+            if not history.restore_snapshot(self.db, scuola_id, orario, snapshot_id):
+                self.db.rollback()
+                return {"status": "not_found", "message": "Snapshot non trovato per questa settimana"}
+            self.db.commit()
+        except Exception as e:
+            self.db.rollback()
+            logger.error(f"Error restoring snapshot: {e}")
+            return {"status": "error", "message": str(e)}
+        return {**(self.get_schedule(scuola_id, week_start) or {}), "status": "restored"}
+
     def approve_schedule(self, scuola_id: str, week_start: date) -> Dict[str, Any]:
         """
         Approve schedule (change from BOZZA to APPROVATO) and lock it from
@@ -956,15 +996,13 @@ class ScheduleService:
             aggiornate = scaled["assegnazioni_aggiornate"]
             senza_monte = scaled["senza_monte_ore"]
 
-            self.db.add(AuditLog(
-                scuola_id=scuola_id,
-                orario_settimanale_id=orario.id,
-                azione="SCHEDULE_APPROVED",
-                dettagli={
-                    "da": old_stato, "a": "APPROVATO", "ore_scalate": ore_scalate,
-                    "assegnazioni_aggiornate": aggiornate, "senza_monte_ore": senza_monte,
-                },
-            ))
+            # the draft is confirmed: the snapshots to go back to are no longer needed
+            n_snapshots = history.purge_snapshots(self.db, orario)
+            history.record_change(self.db, scuola_id, orario, "SCHEDULE_APPROVED", {
+                "da": old_stato, "a": "APPROVATO", "ore_scalate": ore_scalate,
+                "assegnazioni_aggiornate": aggiornate, "senza_monte_ore": senza_monte,
+                "snapshot_eliminati": n_snapshots,
+            })
             self.db.commit()
 
             logger.info(f"Schedule approved: {orario.id}, {ore_scalate}h scaled on {aggiornate} assegnazioni")
@@ -1099,6 +1137,7 @@ class ScheduleService:
 
         quality_score, quality_level, n_conflicts = solver.calculate_quality_score()
 
+        before = history.capture_state(self.db, orario)
         slot.docente_id = new_docente_id
         slot.giorno = new_giorno
         slot.ora_inizio = new_ora_inizio
@@ -1108,13 +1147,10 @@ class ScheduleService:
         orario.quality_level = quality_level
         orario.n_conflitti_soft = n_conflicts
 
-        audit = AuditLog(
-            scuola_id=scuola_id,
-            orario_settimanale_id=orario.id,
-            azione="MODIFY_SLOT",
-            dettagli={"slot_id": slot_id, "changes": changes},
+        history.record_change(
+            self.db, scuola_id, orario, "MODIFY_SLOT",
+            {"slot_id": slot_id, "changes": changes}, before,
         )
-        self.db.add(audit)
         self.db.commit()
 
         updated = self.repo.get_schedule_by_week(scuola_id, week_start)
@@ -1381,6 +1417,7 @@ class ScheduleService:
         quality_score, quality_level, n_conflicts = solver.calculate_quality_score()
 
         try:
+            before = history.capture_state(self.db, orario)
             self.db.query(SlotLezione).filter(
                 SlotLezione.orario_settimanale_id == orario.id
             ).delete(synchronize_session=False)
@@ -1406,13 +1443,7 @@ class ScheduleService:
             orario.quality_level = quality_level
             orario.n_conflitti_soft = n_conflicts
 
-            audit = AuditLog(
-                scuola_id=scuola_id,
-                orario_settimanale_id=orario.id,
-                azione=azione,
-                dettagli=dettagli,
-            )
-            self.db.add(audit)
+            history.record_change(self.db, scuola_id, orario, azione, dettagli, before)
             self.db.commit()
 
         except Exception as e:

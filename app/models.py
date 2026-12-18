@@ -375,6 +375,22 @@ class AuditLog(Base):
     timestamp = Column(DateTime, server_default=func.now())
 
 
+class OrarioSnapshot(Base):
+    """
+    Temporary copy of a week's schedule taken just before a change, so the
+    admin can go back (see app/repositories/history.py). `stato` holds the
+    slots, the handled conflicts and the quality figures as they were. All
+    snapshots of a week are deleted when the schedule is approved.
+    """
+    __tablename__ = "orario_snapshot"
+
+    id = Column(String, primary_key=True, default=lambda: str(__import__('uuid').uuid4()))
+    orario_settimanale_id = Column(String, ForeignKey("orario_settimanale.id"), nullable=False, index=True)
+    azione = Column(String(100), nullable=False)  # the change that followed (same names as AuditLog.azione)
+    stato = Column(JSON, nullable=False)
+    created_at = Column(DateTime, server_default=func.now())
+
+
 class Admin(Base):
     """School admin account (v1: one admin per school - see specs.md scope).
     Created via scripts/create_admin.py, not through a registration endpoint."""
