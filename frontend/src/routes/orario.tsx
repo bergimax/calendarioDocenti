@@ -632,6 +632,19 @@ function SchedulePage() {
           </details>
         ) : null}
 
+        {active ? (
+          <CronologiaModifiche
+            week={week}
+            schedule={schedule}
+            approved={approved}
+            onRestored={(updated) => {
+              setSchedule(updated);
+              setNotice("Orario ripristinato.");
+            }}
+            onError={setNotice}
+          />
+        ) : null}
+
         {active && !readOnly ? (
           <DerogheAttive
             week={week}
@@ -644,6 +657,108 @@ function SchedulePage() {
         ) : null}
       </div>
     </AppShell>
+  );
+}
+
+type HistoryEntry = {
+  id: string;
+  azione: string;
+  admin: string | null;
+  timestamp: string | null;
+  snapshot_id: string | null;
+};
+type HistorySnapshot = { id: string; azione: string; created_at: string | null };
+type ScheduleHistory = { stato: string; log: HistoryEntry[]; snapshots: HistorySnapshot[] };
+
+const AZIONI_LABEL: Record<string, string> = {
+  GENERATE: "Orario generato",
+  ASSIGN_SLOT: "Lezione assegnata a mano",
+  MODIFY_SLOT: "Lezione spostata",
+  APPROVE_CONFLICT: "Problema accettato",
+  REJECT_CONFLICT: "Ora liberata",
+  RESTORE_SNAPSHOT: "Orario ripristinato",
+  SCHEDULE_APPROVED: "Orario approvato",
+  REVOKE_DEROGA: "Eccezione revocata",
+};
+
+// Every change of the week, newest first. Each change made on a draft keeps a
+// temporary copy of the schedule as it was before it ("Torna a prima"); the
+// copies are deleted when the week is approved, the log stays.
+function CronologiaModifiche({
+  week,
+  schedule,
+  approved,
+  onRestored,
+  onError,
+}: {
+  week: string;
+  schedule: Schedule | null;
+  approved: boolean;
+  onRestored: (schedule: Schedule) => void;
+  onError: (message: string) => void;
+}) {
+  const queryClient = useQueryClient();
+  const [busyId, setBusyId] = useState<string | null>(null);
+  const history = useQuery({
+    queryKey: ["history", week],
+    queryFn: () => api<ScheduleHistory>(`/api/schedule/${week}/history`),
+    enabled: !!week,
+    retry: false,
+  });
+  // the schedule state changes on every edit: reload the log with it
+  useEffect(() => {
+    if (week) void history.refetch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [schedule]);
+  if (!history.data?.log.length) return null;
+
+  async function restore(snapshotId: string) {
+    setBusyId(snapshotId);
+    try {
+      const res = await api<ScheduleMutationResult>(
+        `/api/schedule/${week}/snapshots/${snapshotId}/restore`,
+        { method: "POST" },
+      );
+      onRestored(requireSchedule(res));
+      void queryClient.invalidateQueries({ queryKey: ["history"] });
+    } catch (err) {
+      onError(apiErrorMessage(err));
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  const available = new Set(history.data.snapshots.map((x) => x.id));
+  return (
+    <details className="glass rounded-2xl p-4">
+      <summary className="label-mono cursor-pointer">
+        Cronologia modifiche ({history.data.log.length})
+        <Aiuto testo="Registro di tutte le modifiche della settimana. Finché l'orario è in bozza puoi tornare allo stato precedente a una modifica; alla conferma le copie temporanee vengono eliminate." />
+      </summary>
+      <ul className="mt-2 max-h-64 space-y-1 overflow-y-auto text-xs">
+        {history.data.log.map((e) => (
+          <li key={e.id} className="flex items-center gap-2">
+            <span className="w-32 shrink-0 text-muted-foreground">
+              {e.timestamp ? new Date(e.timestamp + "Z").toLocaleString("it-IT") : ""}
+            </span>
+            <span className="min-w-0 flex-1">
+              {AZIONI_LABEL[e.azione] ?? e.azione}
+              {e.admin ? <span className="text-muted-foreground"> · {e.admin}</span> : null}
+            </span>
+            {!approved && e.snapshot_id && available.has(e.snapshot_id) ? (
+              <button
+                type="button"
+                className="font-semibold text-primary"
+                disabled={busyId === e.snapshot_id}
+                onClick={() => void restore(e.snapshot_id as string)}
+              >
+                {busyId === e.snapshot_id ? "Ripristino…" : "Torna a prima"}
+              </button>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </details>
   );
 }
 

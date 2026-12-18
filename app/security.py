@@ -12,6 +12,7 @@ multi-tenant system, so stdlib hashing is a reasonable fit.
 import hashlib
 import hmac
 import secrets
+from contextvars import ContextVar
 from datetime import datetime
 from typing import Optional
 
@@ -80,17 +81,26 @@ def _is_admin_role(admin: Admin) -> bool:
     return (admin.role or ROLE_ADMIN) == ROLE_ADMIN
 
 
-def require_admin(admin: Admin = Depends(get_current_admin)) -> Admin:
+# Id of the admin handling the current request, so the change history can say
+# who made a change without threading the id through every service call. Set by
+# the two dependencies below (async on purpose: they run in the request's own
+# context, which the threadpool then copies for the sync endpoint).
+current_admin_id: ContextVar[Optional[str]] = ContextVar("current_admin_id", default=None)
+
+
+async def require_admin(admin: Admin = Depends(get_current_admin)) -> Admin:
     """Full-admin only: 403 for any other role (e.g. SEGRETERIA)."""
     if not _is_admin_role(admin):
         raise HTTPException(status_code=403, detail="Permesso negato: serve un account amministratore")
+    current_admin_id.set(admin.id)
     return admin
 
 
-def require_admin_for_writes(
+async def require_admin_for_writes(
     request: Request, admin: Admin = Depends(get_current_admin)
 ) -> Admin:
     """Any logged-in user may read; only a full admin may change anything."""
     if request.method not in _READ_METHODS and not _is_admin_role(admin):
         raise HTTPException(status_code=403, detail="Permesso negato: account in sola lettura")
+    current_admin_id.set(admin.id)
     return admin
